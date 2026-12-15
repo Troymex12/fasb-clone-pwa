@@ -1,0 +1,15 @@
+{
+  "name": "Clone de Estudo — FASB Aluno (NÃO OFICIAL)",
+  "short_name": "Clone FASB (estudo)",
+  "description": "Protótipo de estudo, reconstruído a partir de engenharia reversa do APK, só para fins educacionais. Não é o aplicativo oficial, não se conecta a nenhum servidor real.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F6FA",
+  "theme_color": "#003d59",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Clone de estudo — layout FASB Aluno (NÃO é o app oficial)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#003d59">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="icon" href="assets/icon-192.png">
+<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://cdn.jsdelivr.net/npm/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Urbanist:wght@400;500;600;700&display=swap');
+
+  :root{
+    /* valores reais extraídos do CSS/JS compilado do app (main.*.js, styles.*.css) */
+    --ion-color-primary:#003d59;
+    --ion-color-primary-shade:#00364e;
+    --ion-color-primary-tint:#1a506a;
+    --ion-color-primary-clear:#00364e;
+    --ion-color-primary-auxiliary:#1c495e;
+    --ion-color-dark:#39393E;
+    --ion-color-dark-200:#80848A;
+    --ion-color-dark-300:#979A9F;
+    --ion-color-dark-400:#9FA0A6;
+    --ion-color-medium-150:#E4E7E9;
+    --ion-color-medium-200:#EBEBF0;
+    --ion-color-medium-300:#F2F2F5;
+    --ion-color-medium-400:#FAFAFC;
+    --ion-color-success:#33CC7F;
+    --ion-color-warning:#FFCC33;
+    --ion-color-danger:#FC4A68;
+    --bg-body:#FFFFFF;
+    --bg-body-other:#F5F6FA;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Poppins','Roboto',sans-serif;background:var(--bg-body-other);color:var(--ion-color-dark);display:flex;justify-content:center;}
+  /* 100% da largura até um teto de "mockup" — no modo mobile real (viewport
+     estreito) ocupa a tela inteira sem sobra nas laterais; no desktop fica
+     centralizado como uma moldura de celular */
+  .phone{width:100%;min-height:100vh;background:var(--bg-body);display:flex;flex-direction:column;position:relative;overflow:hidden;}
+  .banner{background:#fff3cd;color:#7a5b00;font-size:11px;text-align:center;padding:6px 10px;border-bottom:1px solid #f0d786;font-family:'Urbanist',sans-serif;}
+
+  /* =========================================================
+     Tela de login — do componente real "app-login" (chunk 9207)
+     ========================================================= */
+  .login-screen{flex:1;display:flex;flex-direction:column;background:#fff;padding:0 16px;position:relative;}
+  .row-logo{margin-top:120px;margin-bottom:48px;display:flex;justify-content:center;}
+  .logo-placeholder{height:80px;width:auto;display:flex;align-items:center;justify-content:center;}
+  .logo-placeholder img{height:100%;width:auto;}
+  .inputs-box{background:var(--ion-color-medium-300);min-height:60px;border-radius:12px;overflow:hidden;display:flex;align-items:center;padding:0 14px;margin-bottom:12px;}
+  .inputs-box ion-icon{font-size:20px;margin-right:12px;color:var(--ion-color-dark-300);}
+  .inputs-box input{flex:1;border:none;background:transparent;outline:none;font-family:'Poppins',sans-serif;font-size:14px;line-height:22px;font-weight:400;color:var(--ion-color-dark);padding:12px 0;}
+  .inputs-box .icon-password{cursor:pointer;margin:0 -4px 0 8px;color:var(--ion-color-dark-300);}
+  .inputs-box .icon-password.selected{color:var(--ion-color-dark);}
+  .button-large{width:100%;height:60px;border:none;border-radius:12px;font-family:'Poppins',sans-serif;font-size:16px;font-weight:600;color:#fff;cursor:pointer;margin:16px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-entrar{background:var(--ion-color-primary-tint);}
+  .btn-qr{background:var(--ion-color-dark);margin-top:0;}
+  .divider{display:flex;align-items:center;justify-content:center;margin:20px 0;}
+  .divider .line{flex:1;border-top:1px solid var(--ion-color-medium-150);}
+  .divider span{font-size:13px;font-weight:500;text-transform:uppercase;padding:0 12px;color:var(--ion-color-dark-400);background:#fff;}
+  .problens-text{text-align:center;font-size:14px;line-height:20px;padding:0 48px;margin-top:16px;}
+  .problens-text a{color:var(--ion-color-dark-400);text-decoration:none;}
+  .problens-text a:hover{color:var(--ion-color-primary-tint);text-decoration:underline;}
+
+  /* alerta estilo ion-alert nativo — o app real mostra erro de login assim
+     (alertController.create com header+message+botão), não texto inline */
+  .alert-overlay{position:absolute;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:300;}
+  .alert-box{background:#fff;border-radius:14px;width:270px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+  .alert-title{font-family:'Urbanist',sans-serif;font-weight:700;font-size:17px;text-align:center;padding:20px 20px 8px;color:var(--ion-color-dark);}
+  .alert-message{font-family:'Poppins',sans-serif;font-size:13px;text-align:center;color:var(--ion-color-dark-300);padding:0 20px 20px;line-height:1.4;}
+  .alert-buttons{border-top:1px solid var(--ion-color-medium-200);}
+  .alert-btn{width:100%;background:none;border:none;padding:13px;font-family:'Urbanist',sans-serif;font-weight:700;font-size:15px;color:var(--ion-color-primary-tint);cursor:pointer;}
+
+  /* ripple (efeito de ondulação ao toque) — o app real usa <ion-button>,
+     que no modo Android (MD) já vem com ion-ripple-effect embutido */
+  .button-large, .menu-card, .tabbar .item, .back-btn, .logout-btn, .id-fab{position:relative;overflow:hidden;}
+  .ripple-effect{position:absolute;border-radius:50%;transform:scale(0);opacity:1;background:var(--ripple-color, rgba(255,255,255,.45));pointer-events:none;animation:ripple-anim .6s ease-out forwards;}
+  @keyframes ripple-anim{to{transform:scale(1);opacity:0;}}
+  .menu-card{--ripple-color:rgba(0,61,89,.12);}
+  .tabbar .item{--ripple-color:rgba(0,61,89,.15);}
+
+  /* =========================================================
+     Área pós-login — do componente real "app-auth-layout-header"
+     (chunk main.js) + "app-inicio" (chunk 6546) + "app-auth-layout-footer"
+     ========================================================= */
+  .app-screen{display:none;flex:1;flex-direction:column;background:var(--bg-body-other);position:relative;overflow-y:auto;}
+
+  /* header-main: barra superior cor primária, 69px, com logo + matrícula + sino */
+  .header-main{height:69px;background:var(--ion-color-primary);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;}
+  .header-main .logo-mini{height:24px;width:auto;display:flex;align-items:center;justify-content:center;}
+  .header-main .logo-mini img{height:100%;width:auto;display:block;}
+  .header-main .end{display:flex;align-items:center;gap:4px;}
+  .header-main .registration{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);cursor:pointer;}
+  .header-main .registration .txt{display:flex;flex-direction:column;align-items:flex-end;line-height:13px;}
+  .header-main .registration .txt span{font-family:'Urbanist',sans-serif;font-size:11px;font-weight:500;}
+  .header-main .registration .txt small{font-family:'Urbanist',sans-serif;font-size:11px;font-weight:500;}
+  .header-main .registration ion-icon{font-size:20px;}
+  .header-main .bell{position:relative;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);}
+  .header-main .bell ion-icon{font-size:22px;}
+  .header-main .bell .badge{position:absolute;top:4px;right:4px;background:var(--ion-color-danger);color:#fff;font-size:9px;border-radius:8px;padding:1px 4px;line-height:1;}
+
+  /* header-account: faixa mais escura com avatar/nome/curso/sair */
+  .header-account{background:var(--ion-color-primary-auxiliary);padding:16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .header-account .details{display:flex;align-items:center;gap:10px;}
+  .header-account .avatar{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-family:'Urbanist',sans-serif;font-size:20px;flex-shrink:0;}
+  .header-account .person .name{font-family:'Urbanist',sans-serif;font-size:20px;font-weight:600;color:#fff;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+  .header-account .course-chip{display:flex;align-items:center;gap:4px;background:var(--ion-color-primary-tint);border-radius:32px;padding:3px 10px 3px 8px;height:22px;width:max-content;}
+  .header-account .course-chip ion-icon{font-size:14px;color:#fff;}
+  .header-account .course-chip span{font-family:'Urbanist',sans-serif;font-size:10px;font-weight:800;color:#fff;text-transform:uppercase;}
+  .header-account .logout-btn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+  .header-account .logout-btn ion-icon{font-size:22px;}
+
+  /* conteúdo "home": grid de 3 colunas com os menus reais do app */
+  .home{padding:20px 12px 100px;}
+  .card-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .menu-card{height:100px;border-radius:14px;border:1px solid var(--ion-color-medium-200);box-shadow:5px 3px 10px rgba(155,156,158,.08);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;cursor:pointer;}
+  .menu-card ion-icon{font-size:30px;margin-bottom:6px;color:var(--ion-color-primary-tint);}
+  .menu-card span{font-family:'Urbanist',sans-serif;font-size:12px;font-weight:700;color:var(--ion-color-dark);line-height:1.15;}
+  .menu-card:hover{border:2px solid var(--ion-color-primary-tint);}
+
+  /* footer: barra inferior com 4 abas reais.
+     margin-top:auto empurra o tabbar pro fim do flex container quando o
+     conteúdo é mais curto que a tela (sticky sozinho só gruda durante
+     rolagem de verdade — sem isso sobrava aquele vão cinza embaixo) */
+  .tabbar{position:sticky;bottom:0;margin-top:auto;min-height:100px;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -2px 14px rgba(50,52,56,.15);display:flex;flex-direction:column;justify-content:center;padding:0 30px;flex-shrink:0;}
+  .tabbar-row{display:flex;align-items:center;justify-content:space-between;}
+  .tabbar .item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;color:var(--ion-color-dark-200);cursor:pointer;background:none;border:none;}
+  .tabbar .item ion-icon{font-size:22px;}
+  .tabbar .item span{font-family:'Urbanist',sans-serif;font-size:13px;font-weight:600;}
+  .tabbar .item.active{color:var(--ion-color-primary-clear)!important;}
+
+  /* barrinha de gesto (home indicator), dentro do próprio card branco do
+     tabbar — igual à referência, sem depender de moldura de celular */
+  .home-indicator{width:110px;height:4px;border-radius:100px;background:var(--ion-color-dark);opacity:.85;margin:18px auto 0;flex-shrink:0;}
+
+  /* avatar: ilustração genérica (não é foto de nenhuma pessoa real) */
+  .avatar-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;}
+
+  /* header-page: barra compacta usada em toda tela que não é a Início
+     (mesma regra real do app: "inicio" só é true em "/" e "/inicio") */
+  /* altura medida pixel a pixel na captura real da Play Store (proporção
+     navy-bar/largura do aparelho ≈ 0.276) — bem mais alta que uma barra
+     de navegação comum, então repliquei a mesma proporção aqui */
+  /* conteúdo alinhado embaixo da barra (align-items:flex-end), igual à
+     referência real — o título não fica centralizado na altura toda */
+  .header-page{display:none;align-items:flex-end;justify-content:space-between;height:96px;width:100%;background:var(--ion-color-primary);padding:0 8px 14px 4px;flex-shrink:0;}
+  .header-page .back-btn{width:42px;height:30px;border-radius:50%;border:none;background:transparent;color:#fff;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;}
+  .header-page .back-btn ion-icon{font-size:22px;}
+  .header-page .page-title{color:#fff;font-weight:700;font-size:16px;font-family:'Urbanist',sans-serif;flex:1;text-align:center;}
+  .header-page .logo-mini-end{height:30px;width:auto;display:flex;align-items:center;justify-content:center;margin-right:4px;}
+  .header-page .logo-mini-end img{height:100%;width:auto;display:block;}
+
+  /* conteúdo das telas de detalhe (simuladas) */
+  /* flex-direction:column é o que faz o conteúdo esticar pra largura toda
+     (sem isso, o default "row" encolhe o filho único pro tamanho dele e
+     empurra tudo pra esquerda — era por isso que a carteirinha não centralizava) */
+  .page-content{padding:16px;display:none;flex:1;flex-direction:column;overflow-y:auto;}
+  .page-note{background:#FFF3CD;color:#7a5b00;font-size:11px;border-radius:8px;padding:8px 10px;margin-bottom:14px;font-family:'Urbanist',sans-serif;}
+  .detail-list{display:flex;flex-direction:column;gap:10px;}
+  .detail-item{background:#fff;border:1px solid var(--ion-color-medium-200);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .detail-item .ttl{font-size:13px;font-weight:600;color:var(--ion-color-dark);}
+  .detail-item .sub{font-size:11px;color:var(--ion-color-dark-300);margin-top:2px;}
+  .detail-item ion-icon{font-size:20px;color:var(--ion-color-primary-tint);flex-shrink:0;}
+  .detail-item .tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--ion-color-medium-300);color:var(--ion-color-dark-300);white-space:nowrap;}
+  .detail-item .tag.ok{background:#E0F5EA;color:#1d8a52;}
+  .detail-item .tag.warn{background:#F7F1DF;color:#8a6d00;}
+  .empty-state{text-align:center;color:var(--ion-color-dark-300);font-size:13px;padding:60px 20px;}
+
+  /* mock da carteirinha — o app real só mostra UMA imagem pronta (ion-content > img),
+     sem textos/listas ao redor, mais um ion-fab circular de download no canto.
+     Este bloco simula a cara dessa imagem; a estrutura da página é a mesma do real. */
+  .id-page{position:relative;display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 90px;}
+  .id-caption{font-size:11px;color:var(--ion-color-dark-300);text-align:center;margin-bottom:16px;font-family:'Urbanist',sans-serif;max-width:280px;}
+
+  /* invólucro no formato retrato (o que a página realmente reserva de espaço);
+     o cartão em si é desenhado deitado e girado -90deg pra dentro dele —
+     igual ao padrão de apps de carteira/transporte que "deitam" o cartão
+     usando o comprimento da tela em vez de espremê-lo na largura */
+  .id-rotate-wrap{position:relative;width:300px;height:476px;margin:0 auto;}
+
+  /* cartão deitado (proporção ISO/IEC 7810 ID-1, ~1.586:1) — mesmo formato
+     do cartão físico de identificação, mais próximo do que o app real
+     provavelmente reaproveita (mesma arte usada pra imprimir/plastificar).
+     Dimensões fixas aqui porque o elemento é girado; width/height "lógicos"
+     do cartão (476 x 300) viram, na tela, 300 de largura x 476 de altura. */
+  .id-card{
+    position:absolute;top:50%;left:50%;
+    width:476px;height:300px;
+    transform:translate(-50%,-50%) rotate(-90deg);
+    background:#fff;border-radius:14px;overflow:hidden;
+    box-shadow:0 10px 24px rgba(0,30,45,.18), 0 1px 0 rgba(0,0,0,.04);
+    border:1px solid rgba(0,0,0,.06);
+    display:flex;flex-direction:column;
+  }
+  /* textura fina de segurança (guilhoché simplificado), só decorativa */
+  .id-card:before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:repeating-linear-gradient(135deg, rgba(0,61,89,.035) 0 2px, transparent 2px 10px);
+  }
+  .id-card .id-stripe{
+    background:var(--ion-color-primary);height:64px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+    position:relative;overflow:hidden;z-index:1;
+  }
+  .id-card .id-stripe:after{ /* leve brilho diagonal, sutil */
+    content:"";position:absolute;top:-50%;right:-20%;width:60%;height:200%;
+    background:rgba(255,255,255,.06);transform:rotate(20deg);
+  }
+  /* logo direto na faixa azul, sem selo/caixa branca — mesmo tratamento
+     usado no header-main e no header-page (fasb-logo-white.png) */
+  .id-card .id-stripe .brand{height:22px;width:auto;display:flex;align-items:center;}
+  .id-card .id-stripe .brand img{height:100%;width:auto;display:block;}
+  /* bordinha central separando a logo do texto, igual ao header compacto real */
+  .id-card .id-stripe .divider{width:1px;align-self:stretch;margin:12px 0;background:rgba(255,255,255,.3);}
+  .id-card .id-stripe .doc-type{color:rgba(255,255,255,.85);font-family:'Urbanist',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:right;line-height:1.3;}
+
+  /* corpo ocupa todo o espaço restante e centraliza o conteúdo nele —
+     evita o "buraco" no meio do cartão que tínhamos antes com o rodapé */
+  .id-card .id-body{flex:1;display:flex;align-items:center;gap:18px;padding:0 20px;min-height:0;position:relative;z-index:1;}
+  .id-card .id-photo{width:130px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--ion-color-medium-300);border:1px solid var(--ion-color-medium-200);}
+  .id-card .id-photo svg, .id-card .id-photo img{width:100%;height:100%;display:block;object-fit:cover;}
+  .id-card .id-fields{flex:1;min-width:0;}
+  .id-card .id-name{font-family:'Urbanist',sans-serif;font-weight:800;font-size:17px;color:var(--ion-color-dark);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .id-card .id-course{font-size:12.5px;color:var(--ion-color-dark-300);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .id-card .id-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 14px;margin-top:16px;}
+  .id-card .id-field label{display:block;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ion-color-dark-300);margin-bottom:2px;}
+  .id-card .id-field div{font-size:14px;font-weight:700;color:var(--ion-color-dark);font-variant-numeric:tabular-nums;}
+
+  /* botão flutuante fixo, ancorado direto na tela principal (não dentro do
+     conteúdo que rola/troca) — evita o corte causado por overflow do contêiner
+     de conteúdo, igual ao ion-fab real que fica preso perto da tab bar */
+  .id-fab{display:none;position:absolute;right:16px;bottom:124px;width:52px;height:52px;border-radius:50%;background:var(--ion-color-primary-tint);color:#fff;border:none;box-shadow:0 4px 14px rgba(0,61,89,.35);align-items:center;justify-content:center;cursor:pointer;z-index:5;}
+  .id-fab ion-icon{font-size:22px;}
+
+  .grades-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--ion-color-medium-200);}
+  .grades-table th{background:var(--ion-color-medium-300);font-size:11px;text-transform:uppercase;color:var(--ion-color-dark-300);padding:8px;text-align:left;}
+  .grades-table td{font-size:13px;padding:8px;border-top:1px solid var(--ion-color-medium-200);}
+
+  /* overlay de carregamento (simulado) — o app real referencia um
+     LoadingController do Ionic na tela de login (chunk 9207), então
+     muito provavelmente mostra algo assim ao autenticar */
+  /* translucent:true no loadingController real = backdrop com leve blur */
+  .loading-overlay{position:absolute;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:200;}
+  .loading-box{background:#fff;border-radius:14px;padding:22px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);}
+  .spinner{width:34px;height:34px;border:4px solid var(--ion-color-medium-200);border-top-color:var(--ion-color-primary-tint);border-radius:50%;animation:spin .8s linear infinite;}
+  .loading-box span{font-family:'Urbanist',sans-serif;font-size:13px;font-weight:600;color:var(--ion-color-dark);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- TELA DE LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="row-logo"><div class="logo-placeholder"><img src="assets/fasb-logo.png" alt="Logo"></div></div>
+    <div class="inputs-box">
+      <ion-icon name="person-outline"></ion-icon>
+      <input id="usuario" type="text" placeholder="Usuário">
+    </div>
+    <div class="inputs-box">
+      <ion-icon name="lock-closed-outline"></ion-icon>
+      <input id="senha" type="password" placeholder="Senha">
+      <ion-icon class="icon-password" id="eyeIcon" name="eye-outline" onclick="togglePwd()"></ion-icon>
+    </div>
+    <button class="button-large btn-entrar" onclick="fakeLogin()">Entrar</button>
+    <div class="divider"><div class="line"></div><span>ou</span><div class="line"></div></div>
+    <button class="button-large btn-qr" onclick="fakeLogin()"><ion-icon name="qr-code-outline"></ion-icon> Entrar com QR Code</button>
+    <div class="problens-text"><a href="#">Está tendo problemas para acessar a sua conta?</a></div>
+    <div class="home-indicator" style="margin-top:auto;margin-bottom:10px;"></div>
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-box"><div class="spinner"></div><span>Carregando...</span></div>
+    </div>
+    <div class="alert-overlay" id="alertOverlay">
+      <div class="alert-box">
+        <div class="alert-title" id="alertTitle"></div>
+        <div class="alert-message" id="alertMessage"></div>
+        <div class="alert-buttons"><button class="alert-btn" onclick="closeAlert()">OK</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA PRINCIPAL -->
+  <div class="app-screen" id="appScreen">
+    <div class="header-main" id="headerMain">
+      <div class="logo-mini"><img src="assets/fasb-logo-white.png" alt="Logo"></div>
+      <div class="end">
+        <div class="registration" title="Ir para Matrículas" onclick="openPage('matriculas')">
+          <div class="txt"><span>Matrícula:</span><small>2024001234</small></div>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+        <div class="bell"><ion-icon name="notifications-outline"></ion-icon><span class="badge">3</span></div>
+      </div>
+    </div>
+    <div class="header-account" id="headerAccount">
+      <div class="details">
+        <div class="avatar">
+          <img class="avatar-photo" src="assets/aluno-foto.png" alt="Foto">
+        </div>
+        <div class="person">
+          <div class="name">Denis Augusto A Silva</div>
+          <div class="course-chip"><ion-icon name="school-outline"></ion-icon><span>Administração</span></div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()"><ion-icon name="log-out-outline"></ion-icon></button>
+    </div>
+
+    <!-- barra compacta usada em qualquer tela que não seja a Início -->
+    <div class="header-page" id="headerPage">
+      <button class="back-btn" onclick="goHome()"><ion-icon name="chevron-back-outline"></ion-icon></button>
+      <div class="page-title" id="pageTitle">Título</div>
+      <div class="logo-mini-end"><img src="assets/fasb-logo-white.png" alt="Logo"></div>
+    </div>
+
+    <div class="home" id="homeView">
+      <div class="card-menu">
+        <div class="menu-card" onclick="openPage('avaliacoes')"><ion-icon name="help-circle-outline"></ion-icon><span>Avaliações Institucionais</span></div>
+        <div class="menu-card" onclick="openPage('calendario')"><ion-icon name="calendar-outline"></ion-icon><span>Calendário</span></div>
+        <div class="menu-card" onclick="openPage('identificacao')"><ion-icon name="wallet-outline"></ion-icon><span>Identificação Estudantil</span></div>
+        <div class="menu-card" onclick="openPage('documentos')"><ion-icon name="document-text-outline"></ion-icon><span>Documentos</span></div>
+        <div class="menu-card" onclick="openPage('documentosDigitais')"><ion-icon name="documents-outline"></ion-icon><span>Documentos Digitais</span></div>
+        <div class="menu-card" onclick="openPage('links')"><ion-icon name="link-outline"></ion-icon><span>Links Úteis</span></div>
+        <div class="menu-card" onclick="openPage('material')"><ion-icon name="download-outline"></ion-icon><span>Material</span></div>
+        <div class="menu-card" onclick="openPage('notas')"><ion-icon name="checkmark-circle-outline"></ion-icon><span>Notas</span></div>
+        <div class="menu-card" onclick="openPage('ocorrencias')"><ion-icon name="shield-outline"></ion-icon><span>Ocorrências</span></div>
+        <div class="menu-card" onclick="openPage('registroAula')"><ion-icon name="qr-code-outline"></ion-icon><span>Registro de Aula</span></div>
+        <div class="menu-card" onclick="openPage('secretaria')"><ion-icon name="clipboard-outline"></ion-icon><span>Secretaria</span></div>
+        <div class="menu-card" onclick="openPage('tarefas')"><ion-icon name="help-outline"></ion-icon><span>Tarefas</span></div>
+      </div>
+    </div>
+
+    <!-- conteúdo das subtelas (preenchido via JS, dados 100% fictícios) -->
+    <div class="page-content" id="pageContent"></div>
+
+    <!-- botão flutuante fixo (só aparece na tela de Identificação Estudantil,
+         igual ao ion-fab do app real) -->
+    <button class="id-fab" id="idFab" title="Baixar PDF (simulado)"><ion-icon name="download-outline"></ion-icon></button>
+
+    <div class="tabbar">
+      <div class="tabbar-row">
+        <div class="item active" id="tabInicio" onclick="goHome()"><ion-icon name="home"></ion-icon><span>Início</span></div>
+        <div class="item" id="tabMensagens" onclick="openPage('mensagens')"><ion-icon name="mail-outline"></ion-icon><span>Mensagens</span></div>
+        <div class="item" id="tabFinanceiro" onclick="openPage('financeiro')"><ion-icon name="cash-outline"></ion-icon><span>Financeiro</span></div>
+        <div class="item" id="tabMatriculas" onclick="openPage('matriculas')"><ion-icon name="people-outline"></ion-icon><span>Matrículas</span></div>
+      </div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+<script>
+  let pwdVisible = false;
+  function togglePwd(){
+    pwdVisible = !pwdVisible;
+    const senha = document.getElementById('senha');
+    const icon = document.getElementById('eyeIcon');
+    senha.type = pwdVisible ? 'text' : 'password';
+    icon.name = pwdVisible ? 'eye-off-outline' : 'eye-outline';
+    icon.classList.toggle('selected', pwdVisible);
+  }
+  // Login 100% local e simulado: nenhuma requisição de rede é feita.
+  // loading 100% local/simulado (setTimeout), sem nenhuma requisição real —
+  // só pra imitar o LoadingController que o app real referencia na tela de login
+  function showAlert(titulo, mensagem){
+    document.getElementById('alertTitle').textContent = titulo;
+    document.getElementById('alertMessage').textContent = mensagem;
+    document.getElementById('alertOverlay').style.display = 'flex';
+  }
+  function closeAlert(){
+    document.getElementById('alertOverlay').style.display = 'none';
+  }
+
+  function fakeLogin(){
+    const u = document.getElementById('usuario').value.trim();
+    const s = document.getElementById('senha').value.trim();
+    if(!u || !s){ showAlert('Login inválido', 'Informe usuário e senha para continuar (simulado).'); return; }
+    document.getElementById('loadingOverlay').style.display='flex';
+    setTimeout(() => {
+      document.getElementById('loadingOverlay').style.display='none';
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('appScreen').style.display='flex';
+    }, 1100);
+  }
+  function doLogout(){
+    document.getElementById('appScreen').style.display='none';
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('usuario').value='';
+    document.getElementById('senha').value='';
+    goHome();
+  }
+
+  // =====================================================================
+  // Navegação do menu e das abas — tudo simulado, sem nenhuma chamada de rede.
+  // Conteúdo de cada tela é só um exemplo ilustrando o tipo de informação
+  // que a seção correspondente mostra no app real; nenhum dado é verídico.
+  // =====================================================================
+  const PAGES = {
+    avaliacoes: { title: 'Avaliações Institucionais', render: () =>
+      list([
+        ['Pesquisa de satisfação — 2º semestre', 'Disponível até 20/12', 'warn', 'Pendente'],
+        ['Avaliação do corpo docente', 'Respondida em 03/11', 'ok', 'Concluída'],
+      ], 'help-circle-outline') },
+    calendario: { title: 'Calendário', render: () =>
+      list([
+        ['Prova de Estatística', '22/12 às 19h — Sala 4', '', ''],
+        ['Entrega de TCC parcial', '28/12', '', ''],
+        ['Recesso acadêmico', '24/12 a 02/01', '', ''],
+      ], 'calendar-outline') },
+    identificacao: { title: 'Identificação Estudantil', render: () => `
+      <div class="id-page">
+        <div class="id-rotate-wrap">
+          <div class="id-card">
+            <div class="id-stripe">
+              <div class="brand"><img src="assets/fasb-logo-white.png" alt="Logo"></div>
+              <div class="divider"></div>
+              <div class="doc-type">Identificação<br>Estudantil</div>
+            </div>
+            <div class="id-body">
+              <div class="id-photo"><img src="assets/aluno-foto.png" alt="Foto"></div>
+              <div class="id-fields">
+                <div class="id-name">Denis Augusto A Silva</div>
+                <div class="id-course">Administração — Bacharelado</div>
+                <div class="id-grid">
+                  <div class="id-field"><label>RA</label><div>2024001234</div></div>
+                  <div class="id-field"><label>Validade</label><div>12/2026</div></div>
+                  <div class="id-field"><label>Unidade</label><div>Campus Sede</div></div>
+                  <div class="id-field"><label>Turno</label><div>Noturno</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>` },
+    documentos: { title: 'Documentos', render: () =>
+      list([
+        ['Histórico escolar', 'Solicitado em 10/11', 'ok', 'Pronto'],
+        ['Declaração de matrícula', 'Disponível para download', 'ok', 'Pronto'],
+      ], 'document-text-outline') },
+    documentosDigitais: { title: 'Documentos Digitais', render: () =>
+      list([
+        ['Contrato de prestação de serviços 2026', 'Assinatura pendente', 'warn', 'Pendente'],
+      ], 'documents-outline') },
+    links: { title: 'Links Úteis', render: () =>
+      list([
+        ['Ambiente Virtual de Aprendizagem', 'Acesso ao AVA da instituição', '', ''],
+        ['Biblioteca digital', 'Acervo de livros e artigos', '', ''],
+      ], 'link-outline') },
+    material: { title: 'Material', render: () =>
+      list([
+        ['Slides — Aula 12 (Estatística)', 'PDF · 2.1 MB', '', ''],
+        ['Lista de exercícios 04', 'PDF · 480 KB', '', ''],
+      ], 'download-outline') },
+    notas: { title: 'Notas', render: () => `
+      <table class="grades-table">
+        <tr><th>Disciplina</th><th>Nota</th><th>Situação</th></tr>
+        <tr><td>Estatística Aplicada</td><td>8.4</td><td>Aprovado</td></tr>
+        <tr><td>Direito Empresarial</td><td>7.2</td><td>Aprovado</td></tr>
+        <tr><td>Gestão de Projetos</td><td>—</td><td>Em curso</td></tr>
+      </table>` },
+    ocorrencias: { title: 'Ocorrências', render: () =>
+      `<div class="empty-state"><ion-icon name="shield-checkmark-outline" style="font-size:40px"></ion-icon><p>Nenhuma ocorrência registrada.</p></div>` },
+    registroAula: { title: 'Registro de Aula', render: () =>
+      `<div class="empty-state"><ion-icon name="qr-code-outline" style="font-size:40px"></ion-icon><p>Aponte a câmera para o QR Code da sala (simulado — câmera não é acionada aqui).</p></div>` },
+    secretaria: { title: 'Secretaria', render: () =>
+      list([
+        ['Requerimento de 2ª chamada', 'Em análise', 'warn', 'Em análise'],
+        ['Emissão de certificado', 'Finalizado em 05/11', 'ok', 'Concluído'],
+      ], 'clipboard-outline') },
+    tarefas: { title: 'Tarefas', render: () =>
+      list([
+        ['Relatório de estágio', 'Entrega até 30/12', 'warn', 'Pendente'],
+        ['Fórum de discussão — Módulo 3', 'Entregue em 14/12', 'ok', 'Entregue'],
+      ], 'help-outline') },
+    mensagens: { title: 'Mensagens', render: () =>
+      list([
+        ['Alteração no calendário acadêmico', 'Secretaria — 12/12', '', ''],
+        ['Boleto de dezembro disponível', 'Financeiro — 10/12', '', ''],
+      ], 'mail-outline') },
+    financeiro: { title: 'Financeiro', render: () =>
+      list([
+        ['Parcela 12/2026', 'Vencimento 10/12 — R$ 650,00', 'warn', 'Em aberto'],
+        ['Parcela 11/2026', 'Paga em 08/11 — R$ 650,00', 'ok', 'Paga'],
+      ], 'cash-outline') },
+    matriculas: { title: 'Matrículas', render: () =>
+      list([
+        ['Administração — Bacharelado', 'Matrícula 2024001234 — Ativa', 'ok', 'Ativa'],
+      ], 'people-outline') },
+  };
+
+  function list(items, icon){
+    return '<div class="detail-list">' + items.map(([ttl, sub, tagClass, tagText]) => `
+      <div class="detail-item">
+        <ion-icon name="${icon}"></ion-icon>
+        <div style="flex:1">
+          <div class="ttl">${ttl}</div>
+          ${sub ? `<div class="sub">${sub}</div>` : ''}
+        </div>
+        ${tagText ? `<span class="tag ${tagClass}">${tagText}</span>` : ''}
+      </div>`).join('') + '</div>';
+  }
+
+  // ícone outline (inativo) x preenchido (ativo) de cada aba — igual ao padrão
+  // visto no app real (a aba ativa troca pro ícone sólido, não só muda de cor)
+  const TAB_ICONS = {
+    tabInicio: { outline: 'home-outline', filled: 'home' },
+    tabMensagens: { outline: 'mail-outline', filled: 'mail' },
+    tabFinanceiro: { outline: 'cash-outline', filled: 'cash' },
+    tabMatriculas: { outline: 'people-outline', filled: 'people' },
+  };
+  function setActiveTab(activeId){
+    Object.keys(TAB_ICONS).forEach(id => {
+      const el = document.getElementById(id);
+      const icon = TAB_ICONS[id];
+      const isActive = id === activeId;
+      el.classList.toggle('active', isActive);
+      el.querySelector('ion-icon').setAttribute('name', isActive ? icon.filled : icon.outline);
+    });
+  }
+
+  function openPage(key){
+    const page = PAGES[key];
+    if(!page) return;
+    document.getElementById('headerMain').style.display = 'none';
+    document.getElementById('headerAccount').style.display = 'none';
+    document.getElementById('homeView').style.display = 'none';
+    document.getElementById('headerPage').style.display = 'flex';
+    document.getElementById('pageContent').style.display = 'flex';
+    document.getElementById('pageTitle').textContent = page.title;
+    document.getElementById('pageContent').innerHTML = page.render();
+    document.getElementById('idFab').style.display = (key === 'identificacao') ? 'flex' : 'none';
+
+    // só as 3 abas (Mensagens/Financeiro/Matrículas) ficam marcadas como ativas;
+    // itens do menu da Início não acendem nenhuma aba — igual ao app real
+    const tabKeys = { mensagens:'tabMensagens', financeiro:'tabFinanceiro', matriculas:'tabMatriculas' };
+    setActiveTab(tabKeys[key] || null);
+  }
+
+  function goHome(){
+    document.getElementById('headerMain').style.display = 'flex';
+    document.getElementById('headerAccount').style.display = 'flex';
+    document.getElementById('homeView').style.display = 'block';
+    document.getElementById('headerPage').style.display = 'none';
+    document.getElementById('pageContent').style.display = 'none';
+    document.getElementById('idFab').style.display = 'none';
+    setActiveTab('tabInicio');
+  }
+
+  // ripple (efeito de ondulação ao toque), imitando o ion-ripple-effect que
+  // o <ion-button> real inclui automaticamente no modo Android (MD) —
+  // elementos ficam marcados com position:relative;overflow:hidden no CSS
+  function attachRipple(el){
+    el.addEventListener('pointerdown', e => {
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.4;
+      const span = document.createElement('span');
+      span.className = 'ripple-effect';
+      span.style.width = span.style.height = size + 'px';
+      span.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      span.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      el.appendChild(span);
+      span.addEventListener('animationend', () => span.remove());
+    });
+  }
+  document.querySelectorAll('.button-large, .menu-card, .tabbar .item, .back-btn, .logout-btn, .id-fab').forEach(attachRipple);
+
+  // registra o service worker (PWA) — só cache local deste site, sem rede real
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
